@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Pier 3 to Admiralty</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pier 3 buses">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b3c49">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f3,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#0d2b34,#e3e6e7);--soft:light-dark(#4d666d,#a0a8ab);--line:light-dark(#dbe6e6,#2b2f33);--track:light-dark(#9db7ba,#5a6266);--warn:light-dark(#a3310f,#e0a08a);
+--sky:light-dark(#0b3c49,#181c1f);--hill:light-dark(#17596a,#22292d);--city:light-dark(#0a2f3a,#111416);--sea:light-dark(#0f5a66,#1e2529);--sun:light-dark(#ffc93c,#b39a5e);--hull:light-dark(#fff,#b4babc);--keel:light-dark(#1c7c54,#4a6357);--head:light-dark(#fff,#e3e6e7);--sub:light-dark(#cfe3e4,#a0a8ab);
+--ctb:light-dark(#ffd23f,#cbb266);--kmb:light-dark(#d7263d,#94434c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before,::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,system-ui,"SF Pro","Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang HK","Noto Sans HK",sans-serif;-webkit-text-size-adjust:100%}
+.in{max-width:620px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{background:var(--sky);color:var(--head);padding-top:env(safe-area-inset-top)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:20px}
+h1{font-size:22px;line-height:1.15;margin:0}
+#now{font-size:50px;font-weight:700;line-height:1.05;margin:10px 0 4px;color:var(--head);font-variant-numeric:tabular-nums}
+header p{margin:0;color:var(--sub)}
+button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:light-dark(#ffffff24,#ffffff14);color:var(--head);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+button:active{background:#ffffff45}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btns{display:flex;gap:10px;flex:none}
+#theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
+button:disabled svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene{display:block;width:100%;height:150px;margin-top:-14px}
+main.in{margin-top:-40px;position:relative}
+.card{background:var(--card);margin-inline:calc(-1*max(16px,env(safe-area-inset-left))) calc(-1*max(16px,env(safe-area-inset-right)));padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+main>.card:not(:empty){border-radius:18px 18px 0 0}
+.bus{display:grid;grid-template-columns:68px minmax(0,1fr) auto;column-gap:14px;align-items:start;padding-block:16px}
+.bus>div:nth-child(2){padding-top:4px}
+#next:not(:empty){padding-block:20px;margin-bottom:24px}
+.no{padding:5px 0;border-radius:9px;background:var(--ctb);color:#1c1600;font-weight:700;font-size:22px;line-height:1.1;text-align:center}
+.no.kmb{background:var(--kmb);color:#fff}
+.to{font-weight:700;font-size:19px;line-height:1.2;margin-bottom:4px}
+#next .to{font-size:23px}
+.big{font-size:60px;line-height:1;font-weight:700;margin:10px 0;font-variant-numeric:tabular-nums}
+.big small{font-size:26px;font-weight:400;margin-left:6px}
+.legs{grid-column:2/-1}
+.legs{color:var(--soft);margin-top:4px}
+.line,.ends{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ends{align-items:flex-start}
+.ends span:first-child{flex:none}.ends span:last-child{text-align:right}
+.line b{color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
+.line i{flex:1;height:2px;background:var(--track);position:relative}
+.line i::before,.line i::after{content:"";position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--track);background:var(--card)}
+.line i::before{left:0}.line i::after{right:0;background:var(--track)}
+.line.open i{background:repeating-linear-gradient(90deg,var(--track) 0 5px,#0000 5px 10px)}
+.line.open i::after{background:var(--card)}
+.line.open b:last-child{color:var(--soft);font-weight:400}
+h2{font-size:21px;margin:0 0 10px}
+ul{list-style:none;margin:0 0 22px;padding:0}
+#list li+li{border-top:1px solid var(--line)}
+.mins{font-size:25px;line-height:1.35;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mins small{margin-left:4px;font-size:17px;font-weight:400;color:var(--soft)}
+.warn{color:var(--warn);font-weight:700}
+#msg:not(:empty){padding-block:16px;margin-bottom:16px;color:var(--warn)}
+#empty{padding-block:22px;margin-block:0 22px;font-size:19px}
+#idleText{margin:0;color:var(--soft);font-size:18px}
+footer{color:var(--soft);font-size:15px;padding:24px 0 calc(32px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){button:disabled svg{animation:none}}
+</style>
+<script>
+// Set before the page draws, so it never flashes the wrong theme.
+{
+  let saved; try { saved = localStorage.getItem('pier3-theme'); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="in top">
+    <div>
+      <h1>Pier 3 to Admiralty</h1>
+      <p><span lang="zh-HK">中環三號碼頭往金鐘</span></p>
+      <p id="now" role="timer" aria-label="Current time in Hong Kong"></p>
+      <p id="stamp">Loading…</p>
+    </div>
+    <div class="btns">
+    <button id="theme" type="button" aria-label="Dark mode"><svg class="moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 1 1 10 3.5 6.8 6.8 0 0 0 20.5 14z"/></svg><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+    <button id="refresh" type="button" aria-label="Refresh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
+    </div>
+  </div>
+  <svg class="scene" viewBox="0 0 620 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="398" cy="52" r="21" style="fill:var(--sun)"/>
+    <path style="fill:var(--hill)" d="M-900 104V78h60V62h50v24h70V54h44v30h60V66h56v20h70V48h40v34h66V60h50v26h60V70h50v14h66V44h40v36h70V62h98V104zM620 104V60h50v24h60V52h44v30h70V64h60v20h60V50h46v32h70V62h60v22h70V56h50v28h80v20zM-60 104l70-40 60 14 70-36 74 30 60-22 80 28 70-30 66 26 70-34 60 28v36z"/>
+    <path style="fill:var(--city)" d="M150 118V66h20v52zM174 118V50h24V42h4v8h4v68zM212 118V74h26v44zM242 118V32l8-10h12l8 10v86zM276 118V62h22v56zM302 118V56l20-22v84zM322 118V34l16 18v66zM344 118V72h26v46zM374 118V58h20v60zM400 118V80h30v38zM434 118V68h20v50z"/>
+    <path style="fill:var(--sun)" opacity=".75" d="M178 58h4v4h-4zM190 70h4v4h-4zM180 84h4v4h-4zM250 40h4v4h-4zM260 54h4v4h-4zM250 70h4v4h-4zM282 72h4v4h-4zM352 82h4v4h-4zM380 70h4v4h-4zM408 90h4v4h-4zM440 78h4v4h-4zM218 84h4v4h-4zM156 78h4v4h-4z"/>
+    <path style="fill:var(--sea)" d="M-900 100H1520V150H-900z"/>
+    <path style="fill:var(--hull)" d="M196 84h48v9h-48zM186 93h70l-9 13h-53z"/><path style="fill:var(--keel)" d="M184 99h70l-5 9h-58z"/><path style="fill:var(--sky)" d="M202 86h7v5h-7zM213 86h7v5h-7zM224 86h7v5h-7z"/><path style="fill:var(--sun)" d="M216 74h8v10h-8z"/>
+  </svg>
+</header>
+<main class="in">
+  <div id="msg" class="card" role="status"></div>
+  <section id="next" class="card" aria-label="Next bus"></section>
+  <p id="empty" class="card" hidden></p>
+  <section id="later" hidden><h2>Later buses</h2><ul id="list" class="card"></ul></section>
+  <section id="idle" hidden><h2>No predicted departure now</h2><p id="idleText"></p></section>
+  <footer>Live predictions from Citybus (yellow) and KMB (red) via data.gov.hk, updated every minute. At most the next three buses per route. Routes that leave only from Pier 5, such as the 15, are not shown.</footer>
+</main>
+<script>
+{
+const CTB = 'https://rt.data.gov.hk/v2/transport/citybus/';
+const CTB_STOP = 'https://rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/';
+const KMB = 'https://data.etabus.gov.hk/v1/transport/kmb/';
+// Pier 3 is one stop in Citybus's data and three in KMB's.
+const PIER = {CTB: ['001170'], KMB: ['ECA27B00E599556A', 'D996531BBC23B44D', 'C360EB0956976C4D']};
+const group = (name, ids) => ids.split(' ').map(id => [id, name]);
+const ADMIRALTY = new Map([
+  ...group('Admiralty Centre', '001074 3225E407F87D904C 55371F963B58DC5B D2F2B3C5436007C2'),
+  ...group('Admiralty Garden', '001136'), ...group('United Centre', '001137'),
+  ...group('MTR Exit D', '001138'), ...group('MTR Exit B', '001139'), ...group('MTR Exit C', '003844'),
+  ...group('Pacific Place', '001140 082B6C57881C35D6 1E10D70B8D3AC179 6F9CEABEE36E8682 9962A14911FC8F32 C118D4208E92EE2D CAC48CE541F0E887 FD91979BDA3DE7D8 FDC2D737183E7C09'),
+  ...group('High Court', '001141 64A04DC2ADEE57E6 6ACA5143BB7C496B 9D0E44D3210264C3 E80FF60621E3B42B'),
+  ...group('Rodney Street', '001151'), ...group('Tamar Street', '001157'),
+  ...group('Lippo Centre', '001174 04601C2FB7201CAA 16C6B12E0609B683 86696A7A219A96D3 C466F7104D101BED C804CCACB2781EEE'),
+  ...group('Queensway Plaza', '003845'),
+  ...group('Central Government Offices', '003337 0B5173319F41B63C B4EBE05A59376062'),
+  ...group('Admiralty Station', '3007D34FB91FB27E 3FCC00D1D01ACD28 7467743E276518E9 7E4358262A4F586A B7EE8C907E1E50C0 EF111F2EC49F64AE'),
+  ...group('Admiralty (East) Terminus', '8C4D4E07609BC746 8F5D8F5379BAD19C C357F03ABD5AC6AA E30B8672A91A50B9'),
+]);
+// Checked against the operators' route lists on 22 December 2026. Used when a live
+// route list cannot be fetched, and to name routes that have no departures now.
+const KNOWN = {
+  'CTB 2 I': '003845', 'CTB 12 O': '001157', 'CTB 25 O': '003845', 'CTB 722 I': '001136',
+  'CTB 948 O': '001174', 'CTB 948A O': '001174', 'CTB 948B O': '001174', 'CTB 962A O': '001174',
+  'KMB 948 O': '04601C2FB7201CAA', 'KMB 948A O': '04601C2FB7201CAA', 'KMB 948B O': '04601C2FB7201CAA',
+  'KMB 960P O': 'EF111F2EC49F64AE',
+};
+const MINUTES = {2: 8, 12: 8, 25: 11, 722: 14, 948: 5, '948A': 5, '948B': 5, '960P': 5, '962A': 5}; // rough Pier 3 to Admiralty time
+const MAY_SKIP = new Set(['12', '722']); // some morning trips on these do not call at Admiralty
+
+const $ = id => document.getElementById(id);
+const MIN = 60000;
+const clock = t => new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Hong_Kong', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(t);
+const hkHour = t => +new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Hong_Kong', hour: '2-digit', hourCycle: 'h23'}).format(t);
+const day = () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Hong_Kong'});
+
+async function get(url, cache = 'no-store') {
+  const r = await fetch(url, {cache, signal: AbortSignal.timeout(12000)});
+  if (!r.ok) throw Error(r.status);
+  const {data} = await r.json();
+  if (!Array.isArray(data)) throw Error('Unexpected reply');
+  return data;
+}
+async function etas(co, stop) {
+  const rows = await get(co === 'CTB' ? `${CTB_STOP}${stop}?lang=en` : `${KMB}stop-eta/${stop}`);
+  return rows.map(e => ({co, route: e.route, dir: e.dir, type: e.service_type ?? 1, dest: e.dest ?? e.dest_en ?? '',
+    note: e.rmk ?? e.rmk_en ?? '', at: e.eta ? Date.parse(e.eta) : NaN}));
+}
+
+// First Admiralty stop after Pier 3 on this route, '' if none. Kept for the day.
+let routes = {day: '', map: {}};
+try { routes = JSON.parse(localStorage.getItem('pier3-routes')) || routes; } catch {}
+async function admiraltyStop(e) {
+  if (routes.day !== day()) routes = {day: day(), map: {}};
+  const key = `${e.co} ${e.route} ${e.dir}${e.type == 1 ? '' : ' ' + e.type}`;
+  if (key in routes.map) return routes.map[key];
+  const bound = e.dir === 'I' ? 'inbound' : 'outbound';
+  try {
+    const rows = await get(e.co === 'CTB' ? `${CTB}route-stop/CTB/${e.route}/${bound}` : `${KMB}route-stop/${e.route}/${bound}/${e.type}`, 'default');
+    const stops = rows.sort((a, b) => a.seq - b.seq).map(s => s.stop);
+    const pier = stops.findIndex(s => PIER[e.co].includes(s));
+    if (pier < 0) throw Error('Pier 3 not in route list');
+    return routes.map[key] = stops.slice(pier + 1).find(s => ADMIRALTY.has(s)) || '';
+  } catch { return KNOWN[key] || ''; }
+}
+
+// Pair each departure with the same bus's prediction at its Admiralty stop.
+// The feeds carry no vehicle number, so pair on the likely journey time.
+function pair(buses, there) {
+  const used = new Set();
+  for (const b of buses.sort((a, c) => a.at - c.at)) {
+    const feed = there[`${b.co} ${b.stop}`];
+    const seen = feed?.filter(e => e.route === b.route && e.dir === b.dir && e.at) ?? [];
+    const typical = (MINUTES[b.route] || 10) * MIN;
+    const gap = e => Math.abs(e.at - b.at - typical);
+    const hit = seen.filter(e => !used.has(e) && e.at - b.at >= typical / 2 && e.at - b.at <= typical * 2 + 3 * MIN).sort((x, y) => gap(x) - gap(y))[0];
+    if (hit) { used.add(hit); b.there = hit.at; }
+    // Three later buses fill the feed, so a bus after the third is unknown, not missing.
+    const beyond = !feed || (seen.length >= 3 && Math.max(...seen.map(e => e.at)) < b.at + typical * 2);
+    const h = hkHour(b.at);
+    b.skip = !hit && MAY_SKIP.has(b.route) && (!beyond || (h >= 6 && h < 10));
+  }
+}
+
+const tick = () => { $('now').textContent = clock(Date.now()); };
+let state = null, busy = false;
+async function load() {
+  if (busy) return;
+  busy = true; $('refresh').disabled = true;
+  try {
+    const jobs = Object.entries(PIER).flatMap(([co, stops]) => stops.map(s => [co, s]));
+    const got = await Promise.allSettled(jobs.map(j => etas(...j)));
+    const failed = [...new Set(jobs.filter((_, i) => got[i].status === 'rejected').map(j => j[0]))];
+    if (got.every(g => g.status === 'rejected')) { if (state) state.stale = true; else state = {dead: true}; return; }
+    const rows = got.flatMap(g => g.value ?? []);
+    await Promise.all(rows.map(async e => { e.stop = await admiraltyStop(e); }));
+    try { localStorage.setItem('pier3-routes', JSON.stringify(routes)); } catch {}
+    const buses = rows.filter(e => e.stop && e.at);
+    const need = [...new Set(buses.map(b => `${b.co} ${b.stop}`))];
+    const there = {};
+    await Promise.all(need.map(async k => { try { there[k] = await etas(...k.split(' ')); } catch {} }));
+    pair(buses, there);
+    const serving = new Set([...rows.filter(e => e.stop).map(e => e.route), ...Object.keys(KNOWN).map(k => k.split(' ')[1])]);
+    state = {buses, serving, failed, time: Date.now()};
+  } finally { busy = false; $('refresh').disabled = false; draw(); }
+}
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const title = s => s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s(])([a-z])/g, (_, a, b) => a + b.toUpperCase()) : s;
+function draw() {
+  if (!state) return;
+  const now = Date.now(), s = state;
+  if (s.dead) {
+    $('stamp').textContent = 'Not updated';
+    $('msg').textContent = 'Could not reach the Citybus or KMB feed. Check your connection; the page will keep trying.';
+    return;
+  }
+  $('stamp').textContent = `Updated at ${clock(s.time)}`;
+  const name = {CTB: 'Citybus', KMB: 'KMB'};
+  $('msg').textContent = s.stale || now - s.time > 3 * MIN ? `Live update failed. These times are from ${clock(s.time)}.`
+    : s.failed.length ? `${s.failed.map(c => name[c]).join(' and ')} times could not be fully loaded, so some buses may be missing.` : '';
+  const live = s.buses.filter(b => b.at > now - 30000).sort((a, b) => a.at - b.at);
+  const badge = b => el('div', b.co === 'KMB' ? 'no kmb' : 'no', b.route);
+  const wait = (b, cls) => {
+    const m = Math.floor((b.at - now) / MIN), n = el('div', cls, m < 1 ? 'Due' : `${m}`);
+    if (m >= 1) n.append(el('small', '', 'min'));
+    return n;
+  };
+  const fill = (box, b, hero) => {
+    box.classList.add('bus');
+    const text = el('div'), legs = el('div', 'legs'), stop = ADMIRALTY.get(b.stop);
+    text.append(el('div', 'to', title(b.dest)));
+    if (hero) text.append(wait(b, 'big'));
+    // The line runs from the text column to the right edge on every row.
+    const line = el('div', b.there ? 'line' : 'line open'), ends = el('div', 'ends');
+    line.append(el('b', '', clock(b.at)), el('i'), el('b', '', b.there ? clock(b.there) : '--:--'));
+    ends.append(el('span', '', 'Pier 3'), el('span', b.skip ? 'warn' : '', b.skip ? 'May not stop at Admiralty' : stop));
+    legs.append(line, ends);
+    if (b.note) legs.append(el('div', '', b.note));
+    box.append(badge(b), text);
+    if (!hero) box.append(wait(b, 'mins'));
+    box.append(legs);
+    return box;
+  };
+  // The large card shows the next bus not flagged as possibly skipping Admiralty.
+  const next = live.find(b => !b.skip), rest = live.filter(b => b !== next);
+  $('next').replaceChildren(); $('next').classList.remove('bus');
+  if (next) fill($('next'), next, true);
+  $('list').replaceChildren(...rest.map(b => fill(el('li'), b)));
+  $('later').hidden = !rest.length;
+  $('later').firstChild.textContent = next && rest.some(b => b.at < next.at) ? 'Other buses' : 'Later buses';
+  $('empty').hidden = live.length > 0;
+  $('empty').textContent = 'No buses to Admiralty are predicted at Pier 3 right now.';
+  const on = new Set(live.map(b => b.route)), idle = [...s.serving].filter(r => !on.has(r)).sort((a, b) => a.localeCompare(b, 'en', {numeric: true}));
+  $('idle').hidden = !idle.length;
+  $('idleText').textContent = idle.join(', ');
+}
+$('refresh').addEventListener('click', load);
+// Follow the phone's setting until the toggle is used, then remember the choice.
+const root = document.documentElement;
+const setTheme = t => { root.dataset.theme = t; $('theme').setAttribute('aria-pressed', t === 'dark'); document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#181c1f' : '#0b3c49'; };
+setTheme(root.dataset.theme);
+$('theme').addEventListener('click', () => {
+  setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+  try { localStorage.setItem('pier3-theme', root.dataset.theme); } catch {}
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  let saved; try { saved = localStorage.getItem('pier3-theme'); } catch {}
+  if (!saved) setTheme(e.matches ? 'dark' : 'light');
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); load(); } });
+setInterval(() => { if (!document.hidden) load(); }, MIN);
+setInterval(draw, 5000);
+setInterval(tick, 1000);
+tick();
+load();
+}
+</script>
+</body>
+</html>
